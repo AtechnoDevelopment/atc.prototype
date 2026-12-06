@@ -1,5 +1,5 @@
 export const SITE = {
-  name: 'Ajarn Tutorial Center',
+  name: 'ATC Tutorial Center',
   facebook: 'https://www.facebook.com/AjarnTeachers',
   enrollUrl: '#/enroll',
   youtube: 'https://www.youtube.com/channel/UCZ3beLbsJ9laaY_yeAPbOAQ',
