@@ -21,6 +21,7 @@
   --color-blue-tint: #dcf4fd;
   --color-pink: #ec6fa9;
   --color-pink-tint: #fbe1ec;
+  --color-pink-dark: #b93e75;
 
   /* Neutrals */
   --color-ink: #141c3a;
@@ -34,6 +35,12 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: 6.5rem;
   color-scheme: light;
+}
+
+/* Rotated photos and decorations can add a few pixels of sideways overflow.
+   Clipping at main keeps that from turning into a horizontal scrollbar. */
+main {
+  overflow-x: clip;
 }
 
 body {

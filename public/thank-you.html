@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Form received – Ajarn Tutorial Center</title>
+    <link rel="icon" href="./favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --cyan: #48b9b8;
+        --indigo: #2e3b96;
+        --indigo-dark: #202a6e;
+        --yellow: #f8d320;
+        --green: #68be49;
+        --orange: #fb931d;
+        --blue: #36c7f3;
+        --pink: #ec6fa9;
+        --ink: #141c3a;
+        --paper: #fffdf6;
+        --cream: #fbf4e2;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        -webkit-text-size-adjust: 100%;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--cream);
+        background-image:
+          linear-gradient(to right, rgba(46, 59, 150, 0.07) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(46, 59, 150, 0.07) 1px, transparent 1px);
+        background-size: 26px 26px;
+        color: var(--ink);
+        font-family: 'Nunito', 'Segoe UI', system-ui, sans-serif;
+        font-weight: 600;
+        line-height: 1.6;
+      }
+
+      .stripe {
+        height: 10px;
+        background-image: linear-gradient(
+          90deg,
+          var(--orange) 0 14.285%,
+          var(--yellow) 0 28.57%,
+          var(--green) 0 42.855%,
+          var(--blue) 0 57.14%,
+          var(--cyan) 0 71.425%,
+          var(--pink) 0 85.71%,
+          var(--indigo) 0 100%
+        );
+      }
+
+      header {
+        background: rgba(255, 253, 246, 0.95);
+        border-bottom: 3px solid var(--indigo);
+      }
+
+      .topbar {
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 14px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .brand {
+        font-family: 'Baloo 2', 'Nunito', sans-serif;
+        font-weight: 800;
+        font-size: 1.05rem;
+        color: var(--indigo);
+        text-decoration: none;
+        border: 3px solid var(--indigo);
+        background: #fff;
+        border-radius: 12px;
+        padding: 6px 12px;
+        line-height: 1.2;
+      }
+
+      .back {
+        font-size: 0.85rem;
+        font-weight: 800;
+        color: var(--indigo);
+        text-decoration: none;
+        text-underline-offset: 6px;
+        text-decoration: underline;
+        text-decoration-color: var(--yellow);
+        text-decoration-thickness: 3px;
+      }
+
+      main {
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 44px 20px 64px;
+      }
+
+      .card {
+        background: var(--paper);
+        border: 3px solid var(--ink);
+        border-radius: 22px;
+        box-shadow: 8px 8px 0 0 var(--ink);
+        padding: 28px 24px;
+        text-align: center;
+      }
+
+      .check {
+        width: 76px;
+        height: 76px;
+        margin: 0 auto 18px;
+        display: grid;
+        place-items: center;
+        border-radius: 20px;
+        border: 3px solid var(--ink);
+        background: var(--green);
+        box-shadow: 5px 5px 0 0 var(--ink);
+      }
+
+      .check svg {
+        width: 40px;
+        height: 40px;
+        stroke: var(--ink);
+        stroke-width: 3;
+        fill: none;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      h1 {
+        font-family: 'Baloo 2', 'Nunito', sans-serif;
+        font-weight: 800;
+        font-size: clamp(1.8rem, 5vw, 2.4rem);
+        line-height: 1.05;
+        letter-spacing: -0.01em;
+        color: var(--indigo-dark);
+        margin: 0 0 12px;
+      }
+
+      .lead {
+        margin: 0 auto;
+        max-width: 48ch;
+        font-size: 1.05rem;
+      }
+
+      .highlight {
+        background: linear-gradient(transparent 54%, var(--yellow) 54%, var(--yellow) 94%, transparent 94%);
+        padding: 0 2px;
+      }
+
+      .steps {
+        margin: 26px 0 0;
+        padding: 0;
+        list-style: none;
+        display: grid;
+        gap: 10px;
+        text-align: left;
+      }
+
+      .steps li {
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+        background: var(--cream);
+        border: 2px solid #e2dac6;
+        border-radius: 14px;
+        padding: 12px 14px;
+        font-size: 0.95rem;
+      }
+
+      .steps .num {
+        flex: 0 0 auto;
+        display: grid;
+        place-items: center;
+        width: 26px;
+        height: 26px;
+        border-radius: 8px;
+        border: 2px solid var(--ink);
+        font-size: 0.8rem;
+        font-weight: 800;
+        color: var(--ink);
+      }
+
+      .n1 { background: var(--yellow); }
+      .n2 { background: var(--cyan); }
+      .n3 { background: var(--green); }
+
+      .actions {
+        margin-top: 26px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        justify-content: center;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        border: 3px solid var(--ink);
+        border-radius: 12px;
+        padding: 11px 20px;
+        font-family: inherit;
+        font-size: 1rem;
+        font-weight: 800;
+        color: var(--ink);
+        background: var(--orange);
+        text-decoration: none;
+        box-shadow: 5px 5px 0 0 var(--ink);
+        transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+      }
+
+      .btn:hover {
+        transform: translateY(-2px);
+        background: var(--yellow);
+      }
+
+      .btn.alt {
+        background: #fff;
+        color: var(--indigo);
+        border-color: var(--indigo);
+        box-shadow: 5px 5px 0 0 var(--indigo);
+      }
+
+      .btn.alt:hover {
+        background: #e9ecf8;
+      }
+
+      footer {
+        background: var(--ink);
+        color: rgba(255, 255, 255, 0.72);
+        font-size: 0.85rem;
+      }
+
+      footer .inner {
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 18px 20px;
+        text-align: center;
+      }
+
+      footer a {
+        color: #fff;
+        text-decoration-color: var(--yellow);
+        text-decoration-thickness: 2px;
+        text-underline-offset: 3px;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .btn {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="topbar">
+        <a class="brand" href="./">Ajarn Tutorial Center</a>
+        <a class="back" href="./">← Back to site</a>
+      </div>
+      <div class="stripe"></div>
+    </header>
+
+    <main>
+      <div class="card">
+        <div class="check" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="m4 12.5 5 5L20 6.5" /></svg>
+        </div>
+        <h1>Salamat! Your form is on its way.</h1>
+        <p class="lead">
+          We received your enrollment form. <span class="highlight">ATC will confirm your slot within 24 hours</span> on weekdays.
+        </p>
+
+        <ol class="steps">
+          <li>
+            <span class="num n1" aria-hidden="true">1</span>
+            <span>Keep your payment reference number and screenshot until we confirm the enrollment.</span>
+          </li>
+          <li>
+            <span class="num n2" aria-hidden="true">2</span>
+            <span>We will message or call the number you gave us. Please answer unknown numbers that day.</span>
+          </li>
+          <li>
+            <span class="num n3" aria-hidden="true">3</span>
+            <span>Wait for the confirmed schedule and the exact fee before paying anything else.</span>
+          </li>
+        </ol>
+
+        <div class="actions">
+          <a class="btn" href="https://www.facebook.com/AjarnTeachers" target="_blank" rel="noopener noreferrer">
+            Message us on Facebook
+          </a>
+          <a class="btn alt" href="./">Back to the website</a>
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      <div class="inner">
+        Ajarn Tutorial Center · 2nd Floor Cadelina Bldg, New Pandan, Panabo City ·
+        <a href="tel:092012650162">092012650162</a>
+      </div>
+    </footer>
+  </body>
+</html>

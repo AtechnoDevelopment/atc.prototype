@@ -22,7 +22,7 @@ export default function Header() {
             </a>
           ))}
         </nav>
-        <Button href={SITE.facebook} external small className="ml-auto md:ml-0">Enroll now</Button>
+        <Button href={SITE.enrollUrl} small className="ml-auto md:ml-0">Enroll now</Button>
       </div>
       <div className="pencil-stripe h-1.5" />
     </header>

@@ -1,6 +1,7 @@
 export const SITE = {
   name: 'Ajarn Tutorial Center',
   facebook: 'https://www.facebook.com/AjarnTeachers',
+  enrollUrl: '#/enroll',
   youtube: 'https://www.youtube.com/channel/UCZ3beLbsJ9laaY_yeAPbOAQ',
   email: 'ajarntc21@gmail.com',
   phone: '092012650162',

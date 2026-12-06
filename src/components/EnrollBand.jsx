@@ -13,7 +13,7 @@ export default function EnrollBand() {
         <p className="mx-auto mb-7 mt-3 max-w-xl text-lg font-semibold text-white/85">
           Reading is the foundation of learning. It boosts your child’s potential and opens the door to the world of words and knowledge.
         </p>
-        <Button href={SITE.facebook} external variant="yellow">
+        <Button href={SITE.enrollUrl} variant="yellow">
           Enroll now
           <ArrowRight className="size-5" />
         </Button>

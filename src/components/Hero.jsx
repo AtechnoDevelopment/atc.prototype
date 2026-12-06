@@ -24,7 +24,7 @@ export default function Hero() {
               Phonics-based reading, plus math, science, English and more. Our reading program aims to get pupils reading proficiently in about 15 hours of sessions.
             </p>
             <div className="mt-7 flex flex-wrap gap-3.5">
-              <Button href={SITE.facebook} external>Enroll now</Button>
+              <Button href={SITE.enrollUrl}>Enroll now</Button>
               <Button href="#resources" variant="secondary">Browse free resources</Button>
             </div>
             <p className="mt-6 flex items-center gap-2 text-sm font-extrabold text-indigo-dark">
