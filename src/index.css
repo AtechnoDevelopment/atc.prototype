@@ -1,0 +1,127 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Nunito", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Baloo 2", "Nunito", "Segoe UI", system-ui, sans-serif;
+
+  /* Brand palette */
+  --color-cyan: #48b9b8;
+  --color-cyan-dark: #2f9695;
+  --color-cyan-tint: #e4f6f5;
+  --color-indigo: #2e3b96;
+  --color-indigo-dark: #202a6e;
+  --color-indigo-tint: #e9ecf8;
+  --color-yellow: #f8d320;
+  --color-yellow-tint: #fdf0a8;
+  --color-green: #68be49;
+  --color-green-tint: #e6f5df;
+  --color-orange: #fb931d;
+  --color-orange-tint: #fdecd4;
+  --color-blue: #36c7f3;
+  --color-blue-tint: #dcf4fd;
+  --color-pink: #ec6fa9;
+  --color-pink-tint: #fbe1ec;
+
+  /* Neutrals */
+  --color-ink: #141c3a;
+  --color-muted: #4a5375;
+  --color-paper: #fffdf6;
+  --color-cream: #fbf4e2;
+  --color-line: #e2dac6;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 6.5rem;
+  color-scheme: light;
+}
+
+body {
+  @apply bg-paper font-sans text-ink antialiased;
+}
+
+h1, h2, h3, h4 {
+  @apply font-display;
+  letter-spacing: -0.01em;
+}
+
+::selection {
+  background: var(--color-yellow);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-indigo);
+  outline-offset: 3px;
+}
+
+.on-dark :focus-visible {
+  outline-color: var(--color-yellow);
+}
+
+/* Graph-paper texture: cyan sections use light lines, paper sections use indigo lines */
+@utility paper-grid {
+  background-image:
+    linear-gradient(to right, rgba(46, 59, 150, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(46, 59, 150, 0.07) 1px, transparent 1px);
+  background-size: 26px 26px;
+}
+
+@utility paper-grid-light {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.18) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.18) 1px, transparent 1px);
+  background-size: 26px 26px;
+}
+
+/* The seven brand colours as a pencil-box stripe */
+@utility pencil-stripe {
+  background-image: linear-gradient(
+    90deg,
+    var(--color-orange) 0 14.285%,
+    var(--color-yellow) 0 28.57%,
+    var(--color-green) 0 42.855%,
+    var(--color-blue) 0 57.14%,
+    var(--color-cyan) 0 71.425%,
+    var(--color-pink) 0 85.71%,
+    var(--color-indigo) 0 100%
+  );
+}
+
+/* Cut-paper shadows instead of soft AI blur */
+@utility shadow-hard-sm {
+  box-shadow: 3px 3px 0 0 var(--color-ink);
+}
+
+@utility shadow-hard {
+  box-shadow: 5px 5px 0 0 var(--color-ink);
+}
+
+@utility shadow-hard-indigo {
+  box-shadow: 5px 5px 0 0 var(--color-indigo);
+}
+
+@utility shadow-hard-lg {
+  box-shadow: 8px 8px 0 0 var(--color-ink);
+}
+
+/* Marker highlight behind a word */
+@utility marker-yellow {
+  background-image: linear-gradient(
+    transparent 54%,
+    var(--color-yellow) 54%,
+    var(--color-yellow) 94%,
+    transparent 94%
+  );
+  padding-inline: 0.06em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
