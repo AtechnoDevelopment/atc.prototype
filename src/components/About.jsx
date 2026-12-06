@@ -131,8 +131,7 @@ export default function About() {
 
       <Section
         tone="cyan"
-        kicker="What guides us"
-        title="Mission, vision, values and methodology"
+        title="What guides us"
         intro="The principles behind every session, and the step-by-step method we use to build real skills."
       >
         <div className="grid gap-6 md:grid-cols-2">
