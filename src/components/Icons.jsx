@@ -256,6 +256,26 @@ export function Stairs(props) {
   )
 }
 
+export function Volume2(props) {
+  return (
+    <Icon {...props}>
+      <path d="M4 9v6h3l5 4V5L7 9z" />
+      <path d="M16 8.5a5 5 0 0 1 0 7" />
+      <path d="M18.5 6a8.5 8.5 0 0 1 0 12" />
+    </Icon>
+  )
+}
+
+export function VolumeX(props) {
+  return (
+    <Icon {...props}>
+      <path d="M4 9v6h3l5 4V5L7 9z" />
+      <path d="m16 9 5 6" />
+      <path d="m21 9-5 6" />
+    </Icon>
+  )
+}
+
 export const PROGRAM_ICONS = {
   book: BookOpen,
   calculator: Calculator,
