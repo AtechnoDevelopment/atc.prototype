@@ -114,9 +114,9 @@ export default function About() {
           </div>
 
           <div className="relative mx-auto w-full max-w-md px-3 py-4 md:rotate-2">
-            <span className="absolute left-4 top-0 z-10 h-7 w-24 -rotate-6 border border-ink/10 bg-yellow/85" aria-hidden="true" />
-            <span className="absolute bottom-0 right-6 z-10 h-7 w-24 rotate-3 border border-ink/10 bg-pink/75" aria-hidden="true" />
-            <div className="rounded-xl border-[3px] border-indigo bg-white p-2.5 shadow-hard-indigo">
+            <div className="relative rounded-xl border-[3px] border-indigo bg-white p-2.5 shadow-hard-indigo">
+              <span className="absolute -top-3.5 left-4 z-10 h-7 w-24 -rotate-6 border border-ink/10 bg-yellow/85" aria-hidden="true" />
+              <span className="absolute -bottom-3.5 right-6 z-10 h-7 w-24 rotate-3 border border-ink/10 bg-pink/75" aria-hidden="true" />
               <img
                 src={classroom}
                 alt="Children learning together at Ajarn Tutorial Center"
@@ -124,7 +124,7 @@ export default function About() {
                 loading="lazy"
               />
             </div>
-            <p className="mt-3 text-center text-sm font-extrabold text-indigo-dark/70">Small groups, plenty of practice.</p>
+            <p className="mt-6 text-center text-sm font-extrabold text-indigo-dark/70">Small groups, plenty of practice.</p>
           </div>
         </div>
       </Section>
