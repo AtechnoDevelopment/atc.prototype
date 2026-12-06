@@ -16,10 +16,10 @@ export const NAV = [
 ]
 
 export const STATS = [
-  { value: '15 hours', label: 'average reading program' },
-  { value: 'Grades 1–6', label: 'MELC practice sheets' },
-  { value: 'Free', label: 'downloadable materials' },
-  { value: '5 programs', label: 'reading to licensure review' },
+  { value: '15 hours', label: 'Average Reading Rrogram' },
+  { value: 'Grades 1–6', label: 'MELC Practice Sheets' },
+  { value: 'Free', label: 'Downloadable Materials' },
+  { value: '5 programs', label: 'Reading To Licensure Review' },
 ]
 
 export const PROGRAMS = [
