@@ -3,14 +3,19 @@ import Button from './Button'
 import { Volume2, VolumeX } from './Icons'
 
 const WORDS = [['c', 'a', 't'], ['d', 'o', 'g'], ['s', 'u', 'n'], ['p', 'i', 'g'], ['h', 'e', 'n'], ['b', 'u', 's']]
-const STEP_MS = 500
+const LETTERS = [...new Set(WORDS.flat())]
+const ALL_CLIPS = [...LETTERS, ...WORDS.map((sounds) => sounds.join(''))]
+const STEP_GAP_MS = 280
+const MUTED_STEP_MS = 550
 const TILE_TINTS = ['bg-orange-tint border-orange', 'bg-blue-tint border-blue', 'bg-green-tint border-green']
 
-// Text hints for the speech engine so it says the phoneme, not the letter name.
+// Fallback hints for browsers that cannot play the recorded clips.
 const SOUND_HINTS = {
   a: 'ah', b: 'buh', c: 'kuh', d: 'duh', e: 'eh', g: 'guh', h: 'huh',
   i: 'ih', n: 'nuh', o: 'aw', p: 'puh', s: 'sss', t: 'tuh', u: 'uh',
 }
+
+const clipUrl = (name) => `${import.meta.env.BASE_URL}audio/phonics/${name}.mp3`
 
 export default function SoundBlender() {
   const [index, setIndex] = useState(0)
@@ -19,16 +24,44 @@ export default function SoundBlender() {
   const [soundOn, setSoundOn] = useState(true)
   const soundOnRef = useRef(true)
   const voice = useRef(null)
+  const clips = useRef(new Map())
   const timers = useRef([])
+  const runId = useRef(0)
   const sounds = WORDS[index]
   const word = sounds.join('')
 
+  const canPlayAudio = typeof window !== 'undefined' && typeof window.Audio === 'function'
   const synth = typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis : null
   const canSpeak = Boolean(synth && typeof window.SpeechSynthesisUtterance === 'function')
+  const canHear = canPlayAudio || canSpeak
 
-  const clearTimers = () => { timers.current.forEach(clearTimeout); timers.current = [] }
+  const clearTimers = () => {
+    timers.current.forEach(clearTimeout)
+    timers.current = []
+  }
   const later = (fn, ms) => timers.current.push(setTimeout(fn, ms))
 
+  // Preload the recorded clips so the first tap is instant.
+  useEffect(() => {
+    if (!canPlayAudio) return
+    const cache = clips.current
+    ALL_CLIPS.forEach((name) => {
+      const audio = new Audio(clipUrl(name))
+      audio.preload = 'auto'
+      audio.load()
+      cache.set(name, audio)
+    })
+    return () => {
+      cache.forEach((audio) => {
+        audio.onended = null
+        audio.onerror = null
+        audio.pause()
+      })
+      cache.clear()
+    }
+  }, [canPlayAudio])
+
+  // Pick a natural English voice for the fallback speech engine.
   useEffect(() => {
     if (!canSpeak) return
     const loadVoices = () => {
@@ -36,7 +69,7 @@ export default function SoundBlender() {
       const english = voices.filter((v) => v.lang?.toLowerCase().startsWith('en'))
       voice.current =
         english.find((v) => /google us english/i.test(v.name)) ||
-        english.find((v) => /samantha|aria|jenny|zira|david/i.test(v.name)) ||
+        english.find((v) => /samantha|aria|jenny|ava|zira|david/i.test(v.name)) ||
         english[0] ||
         null
     }
@@ -44,57 +77,160 @@ export default function SoundBlender() {
     synth.addEventListener?.('voiceschanged', loadVoices)
     return () => {
       synth.removeEventListener?.('voiceschanged', loadVoices)
-      synth.cancel()
-      clearTimers()
     }
   }, [canSpeak, synth])
 
-  const say = (text, rate = 0.9) => {
-    if (!canSpeak || !soundOnRef.current || !text) return
+  useEffect(
+    () => () => {
+      runId.current += 1
+      clearTimers()
+      clips.current.forEach((audio) => {
+        audio.onended = null
+        audio.onerror = null
+        audio.pause()
+      })
+      synth?.cancel()
+    },
+    [synth],
+  )
+
+  const stopSound = () => {
+    runId.current += 1
+    clearTimers()
+    clips.current.forEach((audio) => {
+      audio.onended = null
+      audio.onerror = null
+      if (!audio.paused) audio.pause()
+      try {
+        audio.currentTime = 0
+      } catch {
+        // The clip may not have loaded yet.
+      }
+    })
+    synth?.cancel()
+  }
+
+  const say = (text, rate = 0.9, onEnd) => {
+    if (!canSpeak || !soundOnRef.current || !text) {
+      onEnd?.()
+      return
+    }
     synth.cancel()
     const utterance = new SpeechSynthesisUtterance(text)
     utterance.lang = 'en-US'
     utterance.rate = rate
     utterance.pitch = 1
     if (voice.current) utterance.voice = voice.current
+    if (onEnd) {
+      utterance.onend = onEnd
+      utterance.onerror = onEnd
+    }
     // Chrome can drop an utterance queued in the same tick as cancel().
-    later(() => { if (soundOnRef.current) synth.speak(utterance) }, 0)
+    later(() => {
+      if (!soundOnRef.current) {
+        onEnd?.()
+        return
+      }
+      synth.speak(utterance)
+    }, 0)
+  }
+
+  const playClip = (name, onEnd) => {
+    const id = runId.current
+    let settled = false
+    const finish = () => {
+      if (settled) return
+      settled = true
+      if (id !== runId.current) return
+      const audio = clips.current.get(name)
+      if (audio) {
+        audio.onended = null
+        audio.onerror = null
+      }
+      onEnd?.()
+    }
+    const fallback = () => {
+      if (settled || id !== runId.current) return
+      if (canSpeak && soundOnRef.current) {
+        say(SOUND_HINTS[name] ?? name, name.length > 1 ? 0.85 : 0.8, finish)
+      } else {
+        later(finish, 450)
+      }
+    }
+
+    if (!soundOnRef.current) {
+      finish()
+      return
+    }
+
+    const audio = clips.current.get(name)
+    if (!audio) {
+      fallback()
+      return
+    }
+
+    audio.onended = finish
+    audio.onerror = fallback
+    try {
+      audio.currentTime = 0
+    } catch {
+      // The clip may not have loaded yet; play() will wait for it.
+    }
+    try {
+      const playing = audio.play()
+      if (playing?.catch) playing.catch(fallback)
+    } catch {
+      fallback()
+    }
+  }
+
+  const flash = (i, ms = 520) => {
+    setActive(i)
+    later(() => setActive((current) => (current === i ? -1 : current)), ms)
   }
 
   const toggleSound = () => {
     const next = !soundOnRef.current
     soundOnRef.current = next
     setSoundOn(next)
-    if (!next) synth?.cancel()
+    stopSound()
   }
 
-  const flash = (i) => { setActive(i); later(() => setActive(-1), 450) }
-
   const tapSound = (sound, i) => {
+    stopSound()
     flash(i)
-    say(SOUND_HINTS[sound] ?? sound, 0.8)
+    if (soundOnRef.current) playClip(sound)
   }
 
   const blend = () => {
-    clearTimers()
+    stopSound()
+    const id = runId.current
     setBlended('')
-    synth?.cancel()
-    sounds.forEach((sound, i) =>
-      later(() => {
-        flash(i)
-        say(SOUND_HINTS[sound] ?? sound, 0.8)
-      }, i * STEP_MS),
-    )
-    later(() => {
-      setBlended(word)
-      say(word, 0.9)
-    }, sounds.length * STEP_MS)
+    let step = 0
+
+    const next = () => {
+      if (id !== runId.current) return
+      if (step >= sounds.length) {
+        setActive(-1)
+        setBlended(word)
+        if (soundOnRef.current) playClip(word)
+        return
+      }
+      const i = step++
+      setActive(i)
+      if (!soundOnRef.current) {
+        later(next, MUTED_STEP_MS)
+        return
+      }
+      playClip(sounds[i], () => later(next, STEP_GAP_MS))
+    }
+
+    next()
   }
 
   const nextWord = () => {
-    clearTimers()
-    synth?.cancel()
-    setIndex((index + 1) % WORDS.length)
+    stopSound()
+    setIndex((current) => (current + 1) % WORDS.length)
     setActive(-1)
     setBlended('')
   }
@@ -104,7 +240,7 @@ export default function SoundBlender() {
       className="relative rounded-2xl border-[3px] border-indigo bg-white p-6 text-center shadow-hard-lg transition-transform duration-200 hover:rotate-0 md:rotate-1"
       aria-label="Sound blending demo"
     >
-      {canSpeak && (
+      {canHear && (
         <button
           type="button"
           onClick={toggleSound}
