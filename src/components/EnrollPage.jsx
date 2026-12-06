@@ -49,7 +49,7 @@ export default function EnrollPage() {
         <div className="relative mx-auto max-w-4xl px-5 py-10 md:py-14">
           <p className="mb-2 text-xs font-extrabold uppercase tracking-[0.18em] text-indigo-dark">Enrollment</p>
           <h1 className="max-w-2xl text-4xl font-extrabold leading-[1.05] text-indigo-dark md:text-5xl">
-            Enroll at <span className="marker-yellow">Ajarn Tutorial Center</span>
+            Enroll at <span className="marker-yellow">ATC Tutorial Center</span>
           </h1>
           <p className="mt-4 max-w-2xl text-lg font-semibold leading-relaxed text-indigo-dark">
             Fill this in once and we will confirm your slot. Bring or upload your proof of payment if you pay online.
