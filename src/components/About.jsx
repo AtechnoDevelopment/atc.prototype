@@ -115,8 +115,8 @@ export default function About() {
 
           <div className="relative mx-auto w-full max-w-md px-3 py-4 md:rotate-2">
             <div className="relative rounded-xl border-[3px] border-indigo bg-white p-2.5 shadow-hard-indigo">
-              <span className="absolute -top-3.5 left-4 z-10 h-7 w-24 -rotate-6 border border-ink/10 bg-yellow/85" aria-hidden="true" />
-              <span className="absolute -bottom-3.5 right-6 z-10 h-7 w-24 rotate-3 border border-ink/10 bg-pink/75" aria-hidden="true" />
+              <span className="absolute -top-3.1 left-[-30px] z-10 h-7 w-30 -rotate-35 border border-ink/10 bg-yellow/85" aria-hidden="true" />
+              <span className="absolute -bottom-1 right-[-40px] z-10 h-7 w-30 rotate-140 border border-ink/10 bg-pink/75" aria-hidden="true" />
               <img
                 src={classroom}
                 alt="Children learning together at Ajarn Tutorial Center"
