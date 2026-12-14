@@ -26,12 +26,12 @@ const TILE_TINTS = [
   'bg-yellow-tint border-yellow',
 ]
 
-// Letter-name pronunciations (normal alphabet names).
+// Letter names spoken as the letter itself.
 const SOUND_HINTS = {
-  a: 'ay', b: 'bee', c: 'see', d: 'dee', e: 'ee', f: 'eff', g: 'jee', h: 'aitch',
-  i: 'eye', j: 'jay', k: 'kay', l: 'ell', m: 'em', n: 'en', o: 'oh', p: 'pee',
-  q: 'cue', r: 'ar', s: 'ess', t: 'tee', u: 'you', v: 'vee', w: 'double you', x: 'ex',
-  y: 'why', z: 'zee',
+  a: 'A', b: 'B', c: 'C', d: 'D', e: 'E', f: 'F', g: 'G', h: 'H',
+  i: 'I', j: 'J', k: 'K', l: 'L', m: 'M', n: 'N', o: 'O', p: 'P',
+  q: 'Q', r: 'R', s: 'S', t: 'T', u: 'U', v: 'V', w: 'W', x: 'X',
+  y: 'Y', z: 'Z',
 }
 
 const clipUrl = (name) => `${import.meta.env.BASE_URL}audio/phonics/${name}.mp3`
@@ -134,28 +134,40 @@ export default function SoundBlender() {
   }
 
   const say = (text, rate = 0.9, onEnd) => {
-    if (!canSpeak || !soundOnRef.current || !text) {
+    const id = runId.current
+    let settled = false
+    const finish = () => {
+      if (settled) return
+      settled = true
       onEnd?.()
+    }
+
+    if (!canSpeak || !soundOnRef.current || !text || id !== runId.current) {
+      finish()
       return
     }
+
     synth.cancel()
-    const utterance = new SpeechSynthesisUtterance(text)
+    const utterance = new SpeechSynthesisUtterance(String(text))
     utterance.lang = 'en-US'
     utterance.rate = rate
     utterance.pitch = 1
     if (voice.current) utterance.voice = voice.current
-    if (onEnd) {
-      utterance.onend = onEnd
-      utterance.onerror = onEnd
-    }
+    utterance.onend = finish
+    utterance.onerror = finish
+
     // Chrome can drop an utterance queued in the same tick as cancel().
     later(() => {
-      if (!soundOnRef.current) {
-        onEnd?.()
+      if (!soundOnRef.current || id !== runId.current) {
+        finish()
         return
       }
-      synth.speak(utterance)
-    }, 0)
+      try {
+        synth.speak(utterance)
+      } catch {
+        finish()
+      }
+    }, 60)
   }
 
   const playRecordedClip = (name, onEnd) => {
