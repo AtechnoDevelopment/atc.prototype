@@ -256,6 +256,7 @@ export default function SoundBlender() {
     const id = runId.current
     setBlended('')
     let step = 0
+    let lastSpoken = ''
 
     const next = () => {
       if (id !== runId.current) return
@@ -267,12 +268,19 @@ export default function SoundBlender() {
         return
       }
       const i = step++
+      const sound = sounds[i]
       setActive(i)
       if (!soundOnRef.current) {
         later(next, MUTED_STEP_MS)
         return
       }
-      playClip(sounds[i], () => later(next, STEP_GAP_MS))
+      // Avoid repeating the same letter sound back-to-back (e.g. "sheep": E, E).
+      if (sound === lastSpoken) {
+        later(next, 250)
+        return
+      }
+      lastSpoken = sound
+      playClip(sound, () => later(next, STEP_GAP_MS))
     }
 
     next()
