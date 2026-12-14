@@ -26,12 +26,12 @@ const TILE_TINTS = [
   'bg-yellow-tint border-yellow',
 ]
 
-// Fallback hints for browsers that cannot play the recorded clips.
+// Letter-name pronunciations (normal alphabet names).
 const SOUND_HINTS = {
-  a: 'ah', b: 'buh', c: 'kuh', d: 'duh', e: 'eh', f: 'fff', g: 'guh', h: 'huh',
-  i: 'ih', j: 'juh', k: 'kuh', l: 'lll', m: 'mmm', n: 'nuh', o: 'aw', p: 'puh',
-  q: 'kwuh', r: 'rrr', s: 'sss', t: 'tuh', u: 'uh', v: 'vvv', w: 'wuh', x: 'ks',
-  y: 'yuh', z: 'zzz',
+  a: 'ay', b: 'bee', c: 'see', d: 'dee', e: 'ee', f: 'eff', g: 'jee', h: 'aitch',
+  i: 'eye', j: 'jay', k: 'kay', l: 'ell', m: 'em', n: 'en', o: 'oh', p: 'pee',
+  q: 'cue', r: 'ar', s: 'ess', t: 'tee', u: 'you', v: 'vee', w: 'double you', x: 'ex',
+  y: 'why', z: 'zee',
 }
 
 const clipUrl = (name) => `${import.meta.env.BASE_URL}audio/phonics/${name}.mp3`
@@ -158,7 +158,7 @@ export default function SoundBlender() {
     }, 0)
   }
 
-  const playClip = (name, onEnd) => {
+  const playRecordedClip = (name, onEnd) => {
     const id = runId.current
     let settled = false
     const finish = () => {
@@ -207,6 +207,20 @@ export default function SoundBlender() {
     }
   }
 
+  const playClip = (name, onEnd) => {
+    // Speak single letters as normal alphabet names (e.g. "R" -> "ar").
+    if (name.length === 1) {
+      if (canSpeak && soundOnRef.current) {
+        say(SOUND_HINTS[name] ?? name, 0.85, onEnd)
+      } else {
+        playRecordedClip(name, onEnd)
+      }
+      return
+    }
+    // For whole words, prefer a recorded word clip; fall back to speaking the word once.
+    playRecordedClip(name, onEnd)
+  }
+
   const flash = (i, ms = 520) => {
     setActive(i)
     later(() => setActive((current) => (current === i ? -1 : current)), ms)
@@ -236,7 +250,8 @@ export default function SoundBlender() {
       if (step >= sounds.length) {
         setActive(-1)
         setBlended(word)
-        if (soundOnRef.current) playClip(word)
+        // Speak the full word once (no repeated per-letter replay).
+        if (soundOnRef.current) say(word, 0.85)
         return
       }
       const i = step++
