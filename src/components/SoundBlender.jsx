@@ -1,24 +1,43 @@
-import { useEffect, useRef, useState } from 'react'
+﻿import { useEffect, useRef, useState } from 'react'
 import Button from './Button'
 import { Volume2, VolumeX } from './Icons'
+import { FRIENDLY_WORDS } from '../data/friendlyWords'
 
-const WORDS = [['c', 'a', 't'], ['d', 'o', 'g'], ['s', 'u', 'n'], ['p', 'i', 'g'], ['h', 'e', 'n'], ['b', 'u', 's']]
-const LETTERS = [...new Set(WORDS.flat())]
-const ALL_CLIPS = [...LETTERS, ...WORDS.map((sounds) => sounds.join(''))]
+const WORD_POOL = [...new Set(FRIENDLY_WORDS.map((w) => w.toLowerCase().trim()))].filter((w) => /^[a-z]{2,5}$/.test(w))
+
+function pickWord(previous = '') {
+  if (WORD_POOL.length === 0) return 'cat'
+  let next = previous
+  let tries = 0
+  while (next === previous && tries < 20) {
+    next = WORD_POOL[Math.floor(Math.random() * WORD_POOL.length)]
+    tries += 1
+  }
+  return next
+}
+
 const STEP_GAP_MS = 280
 const MUTED_STEP_MS = 550
-const TILE_TINTS = ['bg-orange-tint border-orange', 'bg-blue-tint border-blue', 'bg-green-tint border-green']
+const TILE_TINTS = [
+  'bg-orange-tint border-orange',
+  'bg-blue-tint border-blue',
+  'bg-green-tint border-green',
+  'bg-pink-tint border-pink',
+  'bg-yellow-tint border-yellow',
+]
 
 // Fallback hints for browsers that cannot play the recorded clips.
 const SOUND_HINTS = {
-  a: 'ah', b: 'buh', c: 'kuh', d: 'duh', e: 'eh', g: 'guh', h: 'huh',
-  i: 'ih', n: 'nuh', o: 'aw', p: 'puh', s: 'sss', t: 'tuh', u: 'uh',
+  a: 'ah', b: 'buh', c: 'kuh', d: 'duh', e: 'eh', f: 'fff', g: 'guh', h: 'huh',
+  i: 'ih', j: 'juh', k: 'kuh', l: 'lll', m: 'mmm', n: 'nuh', o: 'aw', p: 'puh',
+  q: 'kwuh', r: 'rrr', s: 'sss', t: 'tuh', u: 'uh', v: 'vvv', w: 'wuh', x: 'ks',
+  y: 'yuh', z: 'zzz',
 }
 
 const clipUrl = (name) => `${import.meta.env.BASE_URL}audio/phonics/${name}.mp3`
 
 export default function SoundBlender() {
-  const [index, setIndex] = useState(0)
+  const [word, setWord] = useState(() => pickWord())
   const [active, setActive] = useState(-1)
   const [blended, setBlended] = useState('')
   const [soundOn, setSoundOn] = useState(true)
@@ -27,8 +46,7 @@ export default function SoundBlender() {
   const clips = useRef(new Map())
   const timers = useRef([])
   const runId = useRef(0)
-  const sounds = WORDS[index]
-  const word = sounds.join('')
+  const sounds = [...word]
 
   const canPlayAudio = typeof window !== 'undefined' && typeof window.Audio === 'function'
   const synth = typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis : null
@@ -41,24 +59,29 @@ export default function SoundBlender() {
   }
   const later = (fn, ms) => timers.current.push(setTimeout(fn, ms))
 
-  // Preload the recorded clips so the first tap is instant.
+  const getClip = (name) => {
+    const cache = clips.current
+    if (cache.has(name)) return cache.get(name)
+    if (!canPlayAudio) return null
+    const audio = new Audio(clipUrl(name))
+    audio.preload = 'auto'
+    cache.set(name, audio)
+    return audio
+  }
+
+  // Preload common single-letter clips so first taps feel instant.
   useEffect(() => {
     if (!canPlayAudio) return
-    const cache = clips.current
-    ALL_CLIPS.forEach((name) => {
-      const audio = new Audio(clipUrl(name))
-      audio.preload = 'auto'
-      audio.load()
-      cache.set(name, audio)
-    })
+    Object.keys(SOUND_HINTS).forEach((letter) => getClip(letter))
     return () => {
-      cache.forEach((audio) => {
+      clips.current.forEach((audio) => {
         audio.onended = null
         audio.onerror = null
         audio.pause()
       })
-      cache.clear()
+      clips.current.clear()
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [canPlayAudio])
 
   // Pick a natural English voice for the fallback speech engine.
@@ -163,7 +186,7 @@ export default function SoundBlender() {
       return
     }
 
-    const audio = clips.current.get(name)
+    const audio = getClip(name)
     if (!audio) {
       fallback()
       return
@@ -230,7 +253,7 @@ export default function SoundBlender() {
 
   const nextWord = () => {
     stopSound()
-    setIndex((current) => (current + 1) % WORDS.length)
+    setWord((current) => pickWord(current))
     setActive(-1)
     setBlended('')
   }
@@ -255,10 +278,10 @@ export default function SoundBlender() {
       <p className="mb-4 text-xs font-extrabold uppercase tracking-[0.14em] text-muted">
         {soundOn ? 'Tap each sound to hear it, then blend' : 'Sound off — tap the speaker to listen'}
       </p>
-      <div className="flex justify-center gap-2 sm:gap-2.5">
+      <div className="flex flex-wrap justify-center gap-2 sm:gap-2.5">
         {sounds.map((sound, i) => (
           <button
-            key={`${sound}-${i}`}
+            key={`${word}-${sound}-${i}`}
             type="button"
             aria-label={`Sound ${sound}`}
             onClick={() => tapSound(sound, i)}
@@ -273,7 +296,7 @@ export default function SoundBlender() {
         ))}
       </div>
       <p className="my-4 min-h-12 font-display text-4xl font-extrabold text-indigo-dark" aria-live="polite">
-        {blended || <span className="text-muted" aria-hidden="true">· · ·</span>}
+        {blended || <span className="text-muted" aria-hidden="true">• • •</span>}
       </p>
       <div className="flex justify-center gap-2">
         <Button small onClick={blend}>Blend it</Button>
